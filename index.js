@@ -1,104 +1,193 @@
 
-const fields = {
-  recipient: document.getElementById("recipient"),
-  webhook: document.getElementById("webhook"),
-  giftNotifications: document.getElementById("giftNotifications"),
-  componentsV2: document.getElementById("componentsV2")
-};
+// INFINITY HUB — LUA SCRIPT GENERATOR
 
-const message = document.getElementById("message");
+const $ = (id) => document.getElementById(id);
 
-function getConfig() {
-  return {
-    recipient: fields.recipient.value.trim(),
-    webhook: fields.webhook.value.trim(),
-    notifications: {
-      gifts: fields.giftNotifications.checked,
-      componentsV2: fields.componentsV2.checked
+const recipient = $("recipient");
+const webhook = $("webhook");
+const giftNotifications = $("giftNotifications");
+const componentsV2 = $("componentsV2");
+
+const preview = $("luaPreview");
+const message = $("message");
+
+function generateLua() {
+    const username = recipient?.value.trim() || "KevinPrimeX10";
+    const hook = webhook?.value.trim() || "";
+    const notifications = giftNotifications?.checked ?? true;
+    const v2 = componentsV2?.checked ?? true;
+
+    return `-- INFINITY HUB | GENERATED PS99 CONFIG
+-- Generated: ${new Date().toISOString()}
+
+local CONFIG = {
+    Recipient = ${JSON.stringify(username)},
+    Webhook = ${JSON.stringify(hook)},
+    GiftNotifications = ${notifications},
+    ComponentsV2 = ${v2}
+}
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+
+local Player = Players.LocalPlayer
+
+print("[Infinity Hub] Configuration loaded")
+print("[Infinity Hub] Recipient: " .. CONFIG.Recipient)
+
+local function NotifyGift(amount)
+    if not CONFIG.GiftNotifications then
+        return false
+    end
+
+    if CONFIG.Webhook == "" then
+        warn("[Infinity Hub] Webhook not configured")
+        return false
+    end
+
+    local payload = {
+        flags = CONFIG.ComponentsV2 and 32768 or nil,
+        components = {
+            {
+                type = 17,
+                components = {
+                    {
+                        type = 10,
+                        content = "# Infinity Hub — Gift Confirmed"
+                    },
+                    {
+                        type = 10,
+                        content =
+                            "**Sender:** " .. Player.Name ..
+                            "\\n**Recipient:** " .. CONFIG.Recipient ..
+                            "\\n**Diamonds:** " .. tostring(amount)
+                    }
+                }
+            }
+        }
     }
-  };
+
+    local requestFunction =
+        (syn and syn.request)
+        or (http and http.request)
+        or http_request
+        or request
+
+    if not requestFunction then
+        warn("[Infinity Hub] HTTP unavailable")
+        return false
+    end
+
+    local success, response = pcall(function()
+        return requestFunction({
+            Url = CONFIG.Webhook .. "?with_components=true",
+            Method = "POST",
+            Headers = {
+                ["Content-Type"] = "application/json"
+            },
+            Body = HttpService:JSONEncode(payload)
+        })
+    end)
+
+    if not success then
+        warn("[Infinity Hub] Notification failed:", response)
+        return false
+    end
+
+    return response.StatusCode == 200
+        or response.StatusCode == 204
+end
+
+-- Call NotifyGift(amount) only after the game
+-- confirms a player-authorized gift.
+
+print("[Infinity Hub] Ready!")
+`;
 }
 
 function showMessage(text, error = false) {
-  message.textContent = text;
-  message.style.color = error ? "#ff8585" : "#8fe0aa";
+    if (!message) return;
+    message.textContent = text;
+    message.style.color = error ? "#ff8585" : "#8fe0aa";
 }
 
-function saveConfig() {
-  const config = getConfig();
-
-  if (!config.recipient) {
-    showMessage("Enter a recipient username.", true);
-    return;
-  }
-
-  if (config.webhook &&
-      !/^https:\/\/discord\.com\/api\/webhooks\//.test(config.webhook)) {
-    showMessage("Enter a valid Discord webhook URL.", true);
-    return;
-  }
-
-  localStorage.setItem("infinityhub_config", JSON.stringify(config));
-  showMessage("Settings saved successfully.");
+function updatePreview() {
+    const code = generateLua();
+    if (preview) preview.textContent = code;
+    return code;
 }
 
-function loadConfig() {
-  const saved = localStorage.getItem("infinityhub_config");
+function downloadLua() {
+    const code = updatePreview();
+    const blob = new Blob([code], {
+        type: "text/plain;charset=utf-8"
+    });
 
-  if (!saved) {
-    fields.recipient.value = "KevinPrimeX10";
-    return;
-  }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
 
-  try {
-    const config = JSON.parse(saved);
+    link.href = url;
+    link.download = "InfinityHub.lua";
 
-    fields.recipient.value = config.recipient || "";
-    fields.webhook.value = config.webhook || "";
-    fields.giftNotifications.checked =
-      config.notifications?.gifts ?? true;
-    fields.componentsV2.checked =
-      config.notifications?.componentsV2 ?? true;
-  } catch {
-    showMessage("Could not load saved configuration.", true);
-  }
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+    showMessage("Lua script generated and downloaded!");
 }
 
-function exportConfig() {
-  const config = getConfig();
-
-  if (!config.recipient) {
-    showMessage("Enter a recipient username first.", true);
-    return;
-  }
-
-  const blob = new Blob(
-    [JSON.stringify(config, null, 2)],
-    { type: "application/json" }
-  );
-
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = "infinityhub-config.json";
-  link.click();
-
-  URL.revokeObjectURL(url);
-  showMessage("Configuration exported.");
+async function copyLua() {
+    try {
+        await navigator.clipboard.writeText(updatePreview());
+        showMessage("Lua script copied!");
+    } catch {
+        showMessage("Clipboard access failed. Select and copy the preview.", true);
+    }
 }
 
-function resetConfig() {
-  localStorage.removeItem("infinityhub_config");
-  fields.recipient.value = "KevinPrimeX10";
-  fields.webhook.value = "";
-  fields.giftNotifications.checked = true;
-  fields.componentsV2.checked = true;
-  showMessage("Configuration reset.");
+function saveSettings() {
+    const settings = {
+        recipient: recipient?.value || "KevinPrimeX10",
+        webhook: webhook?.value || "",
+        gifts: giftNotifications?.checked ?? true,
+        componentsV2: componentsV2?.checked ?? true
+    };
+
+    localStorage.setItem("infinityhub_settings", JSON.stringify(settings));
+    updatePreview();
+    showMessage("Settings saved!");
 }
 
-document.getElementById("save").addEventListener("click", saveConfig);
-document.getElementById("export").addEventListener("click", exportConfig);
-document.getElementById("reset").addEventListener("click", resetConfig);
+function loadSettings() {
+    try {
+        const settings = JSON.parse(
+            localStorage.getItem("infinityhub_settings") || "{}"
+        );
 
-loadConfig();
+        if (recipient) recipient.value = settings.recipient || "KevinPrimeX10";
+        if (webhook) webhook.value = settings.webhook || "";
+        if (giftNotifications) giftNotifications.checked = settings.gifts ?? true;
+        if (componentsV2) componentsV2.checked = settings.componentsV2 ?? true;
+    } catch {
+        showMessage("Could not load settings.", true);
+    }
+
+    updatePreview();
+}
+
+// Buttons
+$("generateLua")?.addEventListener("click", downloadLua);
+$("downloadLua")?.addEventListener("click", downloadLua);
+$("copyLua")?.addEventListener("click", copyLua);
+$("save")?.addEventListener("click", saveSettings);
+
+// Live preview
+[recipient, webhook, giftNotifications, componentsV2]
+    .filter(Boolean)
+    .forEach(element => {
+        element.addEventListener("input", updatePreview);
+        element.addEventListener("change", updatePreview);
+    });
+
+loadSettings();
