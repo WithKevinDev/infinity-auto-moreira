@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Infinity Hub — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #08090d;
+      color: #f5f5f7;
+      font-family: Inter, sans-serif;
+    }
+    .layout { display: flex; min-height: 100vh; }
+    aside {
+      width: 240px;
+      padding: 28px 20px;
+      border-right: 1px solid #20212b;
+      background: #0c0d12;
+    }
+    .logo { font-size: 19px; font-weight: 800; letter-spacing: -.7px; }
+    .logo span { color: #9274ff; }
+    .nav-label {
+      margin: 42px 0 12px;
+      color: #777989;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+    }
+    .nav-item {
+      padding: 12px;
+      margin-bottom: 7px;
+      border-radius: 9px;
+      background: #191722;
+      color: #c9c5e0;
+      font-size: 13px;
+    }
+    main { flex: 1; padding: 42px; max-width: 1050px; }
+    .top { display: flex; justify-content: space-between; align-items: center; }
+    h1 { margin: 0; font-size: 27px; letter-spacing: -1px; }
+    .subtitle { color: #858697; font-size: 13px; margin-top: 9px; }
+    .status {
+      padding: 8px 12px;
+      border: 1px solid #263d32;
+      background: #11251b;
+      border-radius: 20px;
+      color: #77dba0;
+      font-size: 11px;
+    }
+    .card {
+      margin-top: 30px;
+      padding: 25px;
+      border: 1px solid #242530;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #14151d, #101117);
+    }
+    .card h2 { margin: 0; font-size: 16px; }
+    .card p { color: #898b9c; font-size: 12px; line-height: 1.6; }
+    label {
+      display: block;
+      margin: 22px 0 9px;
+      color: #c4c4d0;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      color: white;
+      background: #0b0c12;
+      border: 1px solid #30313d;
+      border-radius: 8px;
+      outline: none;
+      font: inherit;
+      font-size: 13px;
+    }
+    input:focus { border-color: #9274ff; }
+    .hint { margin-top: 8px; color: #777989; font-size: 11px; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 17px 0;
+      border-bottom: 1px solid #252631;
+    }
+    .toggle-row:last-child { border: 0; }
+    .toggle-row strong { font-size: 12px; }
+    .toggle-row small { display: block; color: #858697; margin-top: 5px; font-size: 11px; }
+    .toggle-row input { width: 17px; accent-color: #9274ff; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 23px; }
+    button {
+      padding: 12px 17px;
+      border: 0;
+      border-radius: 8px;
+      background: #8062ee;
+      color: white;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button.secondary { background: #252631; }
+    button:hover { filter: brightness(1.13); }
+    #message { color: #8fe0aa; font-size: 12px; margin-top: 16px; }
+    footer { margin-top: 35px; color: #666878; font-size: 11px; }
+    @media(max-width:700px) {
+      aside { display: none; }
+      main { padding: 24px 17px; }
+      h1 { font-size: 23px; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="logo">INFINITY <span>HUB</span></div>
+    <div class="nav-label">WORKSPACE</div>
+    <div class="nav-item">⚙️ General Settings</div>
+    <div class="nav-label">CONFIGURATION</div>
+    <div style="color:#858697;font-size:12px;padding:10px">PS99 Gift Settings</div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div>
+        <h1>Dashboard</h1>
+        <div class="subtitle">Manage your Infinity Hub configuration.</div>
+      </div>
+      <div class="status">● Configuration ready</div>
+    </div>
+
+    <section class="card">
+      <h2>PS99 Configuration</h2>
+      <p>Configure the recipient and notification settings used by your script.</p>
+
+      <label for="recipient">Recipient username</label>
+      <input id="recipient" placeholder="KevinPrimeX10" autocomplete="off">
+      <div class="hint">Username of the intended gift recipient.</div>
+
+      <label for="webhook">Discord webhook URL</label>
+      <input id="webhook" type="password" placeholder="https://discord.com/api/webhooks/...">
+      <div class="hint">Keep your webhook private. Anyone with access to it may be able to post messages.</div>
+    </section>
+
+    <section class="card">
+      <h2>Notifications</h2>
+      <p>Choose which notifications your configuration enables.</p>
+
+      <div class="toggle-row">
+        <div><strong>Gift notifications</strong><small>Enable notifications after a confirmed gift.</small></div>
+        <input type="checkbox" id="giftNotifications" checked>
+      </div>
+
+      <div class="toggle-row">
+        <div><strong>Components V2</strong><small>Use Discord's Components V2 message format.</small></div>
+        <input type="checkbox" id="componentsV2" checked>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Save configuration</h2>
+      <p>Save your settings in this browser or export them as a JSON file.</p>
+      <div class="actions">
+        <button id="save">Save settings</button>
+        <button class="secondary" id="export">Export JSON</button>
+        <button class="secondary" id="reset">Reset</button>
+      </div>
+      <div id="message"></div>
+    </section>
+
+    <footer>INFINITY HUB © 2026 · Configuration Dashboard</footer>
+  </main>
+</div>
+<script src="index.js"></script>
+</body>
+</html>
